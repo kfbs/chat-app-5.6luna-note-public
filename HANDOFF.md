@@ -5,7 +5,7 @@
 - 対象リポジトリ: `kfbs/chat-app-5.6luna-note`
 - 要件定義書: `/workspace/attachments/44db0ad2-a053-45b5-aa0f-342dd67c288b/要件定義書.md`
 - ブランチ: `work`（GitHubの`main`を基点にした再構築作業ブランチ）
-- 最新ローカルコミット: `5a38638 Cover admin authorization and rejection flow`
+- 最新ローカルコミット: `781ebe0 Update handoff after UI smoke verification`
 - 旧環境の未push 77コミット（`43cd9ab`を含む）は新環境へ移行できなかったため、`243b6ef`を基点に要件定義書から実装を再構築した。
 - 自動開発タイマー「LUNA NOTE 開発継続」はこのスレッドで継続中。
 
@@ -74,7 +74,7 @@ Dockerが利用可能で空き容量が十分なら、Docker build、コンテ�
 - `/tmp` は約620KB、`/workspace/.cache` は約192KBで、削除しても32GBの逼迫は解消しない。
 - `/tmp/node-compile-cache`（約440KB）の削除を試みたが、権限拒否で削除できなかった。
 - `/opt/codex`（約4GB）や`/opt/slicer`（約1.7GB）はシステム領域のため削除しない。
-- Dockerデーモンが停止しており、Dockerの実データ領域は通常のDocker pruneで操作できない。
+- 旧環境ではDockerデーモンが停止しており、Dockerの実データ領域は通常のDocker pruneで操作できなかった。
 - Git履歴、アプリデータ、Dockerイメージ、システム領域の削除は行っていない。
 
 ## 再開時の確認
