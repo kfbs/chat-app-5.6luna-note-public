@@ -117,6 +117,21 @@ test("a channel member can invite another approved user", async () => {
   assert.equal(result.json.messages[0].text, "引き継ぎです");
 });
 
+test("admin routes are protected and rejected accounts cannot login", async () => {
+  let result = await request("/api/admin/users", { headers: { cookie: userCookie } });
+  assert.equal(result.response.status, 403);
+
+  result = await request("/api/auth/register", { method: "POST", body: JSON.stringify({ loginId: "staff03", displayName: "職員03", password: "staff-pass" }) });
+  assert.equal(result.response.status, 201);
+  const rejectedUserId = result.json.user.id;
+  result = await request(`/api/admin/users/${rejectedUserId}/reject`, { method: "POST", headers: { cookie: adminCookie } });
+  assert.equal(result.response.status, 200);
+  assert.equal(result.json.user.status, "rejected");
+
+  result = await request("/api/auth/login", { method: "POST", body: JSON.stringify({ loginId: "staff03", password: "staff-pass" }) });
+  assert.equal(result.response.status, 403);
+});
+
 test("state survives a server restart and logout invalidates the session", async () => {
   await new Promise((resolve) => server.close(resolve));
   server = await createApp({ dataDir, adminId: "admin", adminPassword: "admin-pass", adminDisplayName: "管理者" });
