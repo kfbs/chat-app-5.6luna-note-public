@@ -5,9 +5,9 @@
 - 対象リポジトリ: `kfbs/chat-app-5.6luna-note`
 - 要件定義書: `/workspace/attachments/44db0ad2-a053-45b5-aa0f-342dd67c288b/要件定義書.md`
 - ブランチ: `work`（GitHubの`main`を基点にした再構築作業ブランチ）
-- 最新ローカルコミット: `9a6e7ea Expand access control coverage and handoff`
+- 最新ローカルコミット: `5a38638 Cover admin authorization and rejection flow`
 - 旧環境の未push 77コミット（`43cd9ab`を含む）は新環境へ移行できなかったため、`243b6ef`を基点に要件定義書から実装を再構築した。
-- 自動開発タイマー「開発を続ける」は停止済み（Automation ID: `Automation_2716f1c8fd048191a3c02e0555319e6a`）。
+- 自動開発タイマー「LUNA NOTE 開発継続」はこのスレッドで継続中。
 
 ## 要件遵守
 
@@ -36,7 +36,8 @@
 - `node --check`、`git diff --check`、Compose設定検証: 成功。
 - Docker build: 成功（`luna-note:rebuild-1`）。
 - コンテナ起動、`/api/health`、healthcheck: 成功。
-- ブラウザでログイン後の管理者画面表示、チャンネル作成、メッセージ送信: 確認済み。
+- ブラウザでログイン後の管理者画面表示、チャンネル作成、メッセージ送信を確認済み。
+- 隔離した一時データ領域で、管理者による登録申請の承認と、承認後の一般職員ログインを確認済み。
 - 旧環境ではoverlay filesystemが32GB中100%使用、空き容量0GBだった。
 - 現在の新環境ではDocker `vfs`ストレージが稼働中で、空き容量は十分にある。
 - ユーザー承認なしに未使用イメージ、永続ボリューム、Git履歴を削除しない。
@@ -64,8 +65,8 @@ Dockerが利用可能で空き容量が十分なら、Docker build、コンテ�
 
 ## 今後の優先順位
 
-1. ブラウザで登録申請から管理者承認までのUIスモークテストを追加する。
-2. 必要に応じてバックアップ・保持期間など運用面を追加する。ただし要件外の認証方式やHTTPS必須化は追加しない。
+1. 本番配置時に`ADMIN_PASSWORD`を安全な値へ変更し、永続データ領域を設定する。
+2. 必要に応じてバックアップ・保持期間など運用面を決める。ただし要件外の認証方式やHTTPS必須化は追加しない。
 
 ## 削除候補の調査結果
 
@@ -78,4 +79,4 @@ Dockerが利用可能で空き容量が十分なら、Docker build、コンテ�
 
 ## 再開時の確認
 
-`git status --short --branch`、`df -h /`、`docker info`、`npm test`を確認し、未完了の検証だけを進める。要件定義からの逸脱を伴う回避策は採用しない。
+`git status --short --branch`、`df -h /`、`docker info`、`npm test`を確認し、未完了の検証だけを進める。要件定義からの逸脱を伴う回避策は採用しない。pushは利用者の指示があるまで実行しない。
