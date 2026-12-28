@@ -6,7 +6,7 @@
 - 要件定義書: `/workspace/attachments/44db0ad2-a053-45b5-aa0f-342dd67c288b/要件定義書.md`
 - ブランチ: `work`（GitHubの`main`を基点にした再構築作業ブランチ）
 - 最新の実装コミット: `5a38638 Cover admin authorization and rejection flow`
-- 直近の引き継ぎ更新コミット: `23ee53b Correct handoff revision and environment notes`
+- 引き継ぎ文書は、以下の検証結果を反映済み。
 - 旧環境の未push 77コミット（`43cd9ab`を含む）は新環境へ移行できなかったため、`243b6ef`を基点に要件定義書から実装を再構築した。
 - 自動開発タイマー「LUNA NOTE 開発継続」はこのスレッドで継続中。
 
