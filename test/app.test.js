@@ -117,6 +117,25 @@ test("a channel member can invite another approved user", async () => {
   assert.equal(result.json.messages[0].text, "引き継ぎです");
 });
 
+test("state survives a server restart and logout invalidates the session", async () => {
+  await new Promise((resolve) => server.close(resolve));
+  server = await createApp({ dataDir, adminId: "admin", adminPassword: "admin-pass", adminDisplayName: "管理者" });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+  let result = await request("/api/auth/login", { method: "POST", body: JSON.stringify({ loginId: "staff01", password: "staff-pass" }) });
+  assert.equal(result.response.status, 200);
+  const restartedUserCookie = result.response.headers.get("set-cookie").split(";")[0];
+  result = await request("/api/channels", { headers: { cookie: restartedUserCookie } });
+  assert.equal(result.response.status, 200);
+  assert.equal(result.json.channels.some((channel) => channel.id === channelId), true);
+
+  result = await request("/api/auth/logout", { method: "POST", headers: { cookie: restartedUserCookie } });
+  assert.equal(result.response.status, 200);
+  result = await request("/api/channels", { headers: { cookie: restartedUserCookie } });
+  assert.equal(result.response.status, 401);
+});
+
 test("unauthenticated access is rejected", async () => {
   const { response } = await request("/api/channels");
   assert.equal(response.status, 401);

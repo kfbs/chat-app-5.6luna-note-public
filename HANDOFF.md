@@ -32,7 +32,7 @@
 
 ## 検証状況（2026-12-28）
 
-- `npm test`: 8件成功。
+- `npm test`: 9件成功。
 - `node --check`、`git diff --check`、Compose設定検証: 成功。
 - Docker build: 成功（`luna-note:rebuild-1`）。
 - コンテナ起動、`/api/health`、healthcheck: 成功。
