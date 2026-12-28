@@ -1,0 +1,24 @@
+services:
+  luna-note:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      DATA_DIR: /data
+      ADMIN_ID: ${ADMIN_ID:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin1234}
+      ADMIN_DISPLAY_NAME: ${ADMIN_DISPLAY_NAME:-システム管理者}
+    volumes:
+      - luna-note-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  luna-note-data:
