@@ -119,7 +119,7 @@ async function openAdmin() {
   const result = await api("/api/admin/users"); const list = $("#admin-user-list"); list.replaceChildren();
   for (const user of result.users) {
     const row = document.createElement("div"); row.className = "admin-user"; const info = document.createElement("div"); info.textContent = `${user.displayName}（${user.loginId}） - ${user.status}`; row.append(info);
-    if (user.status === "pending") { const actions = document.createElement("div"); actions.className = "admin-actions"; for (const decision of ["approve", "reject"]) { const button = document.createElement("button"); button.textContent = decision === "approve" ? "承認" : "却下"; button.className = decision === "reject" ? "secondary" : ""; button.onclick = async () => { await api(`/api/admin/users/${user.id}/${decision}`, { method: "POST" }); openAdmin(); }; actions.append(button); } row.append(actions); }
+    if (user.status === "pending") { const actions = document.createElement("div"); actions.className = "admin-actions"; for (const decision of ["approve", "reject"]) { const button = document.createElement("button"); button.type = "button"; button.textContent = decision === "approve" ? "承認" : "却下"; button.className = decision === "reject" ? "secondary" : ""; button.onclick = async () => { await api(`/api/admin/users/${user.id}/${decision}`, { method: "POST" }); openAdmin(); }; actions.append(button); } row.append(actions); }
     list.append(row);
   }
   $("#admin-dialog").showModal();
