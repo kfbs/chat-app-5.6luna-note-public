@@ -4,8 +4,8 @@
 
 - 対象リポジトリ: `kfbs/chat-app-5.6luna-note`
 - 要件定義書: `/workspace/attachments/44db0ad2-a053-45b5-aa0f-342dd67c288b/要件定義書.md`
-- ブランチ: `main`
-- 最新ローカルコミット: `86b9c0c Fix admin dialog action buttons`
+- ブランチ: `work`（GitHubの`main`を基点にした再構築作業ブランチ）
+- 最新ローカルコミット: `9a6e7ea Expand access control coverage and handoff`
 - 旧環境の未push 77コミット（`43cd9ab`を含む）は新環境へ移行できなかったため、`243b6ef`を基点に要件定義書から実装を再構築した。
 - 自動開発タイマー「開発を続ける」は停止済み（Automation ID: `Automation_2716f1c8fd048191a3c02e0555319e6a`）。
 
@@ -25,11 +25,10 @@
 
 ## 実装済みの主な hardening
 
-- 永続化状態の型・構造・チャンネルメンバー・監査ログ上限を検証。
-- 管理者状態、旧管理者資格情報、孤立セッション、壊れたパスワード記録を安全に処理。
-- 添付ファイルのサイズ整合性を検証し、ファイル読み取りでsymlink追跡を防止。
-- backup、retention、key rotationのファイル読み取りを強化。
-- Docker実行ユーザー、healthcheck、read-only filesystem、capability drop、no-new-privilegesを静的テストで確認。
+- パスワードをNode.js `scrypt`でハッシュ化し、セッションに有効期限を設定。
+- 状態ファイルを一時ファイル経由で置換し、ファイル権限を`0600`に設定。
+- 添付ファイルのサイズ上限、チャンネル参加者の認可、ダウンロード時の通常ファイル検証を実装。
+- Docker実行ユーザー、healthcheck、read-only filesystem、capability drop、no-new-privilegesを設定。
 
 ## 検証状況（2026-12-28）
 
@@ -39,8 +38,8 @@
 - コンテナ起動、`/api/health`、healthcheck: 成功。
 - ブラウザでログイン後の管理者画面表示、チャンネル作成、メッセージ送信: 確認済み。
 - 旧環境ではoverlay filesystemが32GB中100%使用、空き容量0GBだった。
-- 旧環境ではDockerソケットが存在せず、Dockerデーモンも起動していなかった。
-- Docker builder pruneは実行済みだが、回収量は約37.72KBに留まった。ユーザー承認なしに未使用イメージや履歴用イメージを削除しない。
+- 現在の新環境ではDocker `vfs`ストレージが稼働中で、空き容量は十分にある。
+- ユーザー承認なしに未使用イメージ、永続ボリューム、Git履歴を削除しない。
 
 ## 新環境
 
@@ -77,9 +76,6 @@ Dockerが利用可能で空き容量が十分なら、Docker build、コンテ�
 - Dockerデーモンが停止しており、Dockerの実データ領域は通常のDocker pruneで操作できない。
 - Git履歴、アプリデータ、Dockerイメージ、システム領域の削除は行っていない。
 
-## 再開時の優先順位
+## 再開時の確認
 
-1. 新環境が実際に割り当てられていること、リポジトリがmainの最新状態であることを確認。
-2. npm testを再実行。
-3. Docker buildとhealthcheckを実行できる場合だけ実行し、結果を記録。
-4. 失敗時は原因を切り分け、要件定義からの逸脱を伴う回避策を採用しない。
+`git status --short --branch`、`df -h /`、`docker info`、`npm test`を確認し、未完了の検証だけを進める。要件定義からの逸脱を伴う回避策は採用しない。
