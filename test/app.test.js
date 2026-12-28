@@ -12,6 +12,9 @@ let adminCookie;
 let userCookie;
 let userId;
 let channelId;
+let fileId;
+let secondUserCookie;
+let secondUserId;
 
 async function request(url, options = {}) {
   const response = await fetch(`${baseUrl}${url}`, {
@@ -84,10 +87,34 @@ test("binary attachment can be shared and downloaded by a member", async () => {
   const payload = Buffer.from([0, 1, 2, 250, 255]).toString("base64");
   let result = await request(`/api/channels/${channelId}/files`, { method: "POST", headers: { cookie: userCookie }, body: JSON.stringify({ filename: "検査データ.bin", mimeType: "application/octet-stream", dataBase64: payload }) });
   assert.equal(result.response.status, 201);
-  const fileId = result.json.message.attachment.id;
+  fileId = result.json.message.attachment.id;
   result = await request(`/api/files/${fileId}`, { headers: { cookie: userCookie } });
   assert.equal(result.response.status, 200);
   assert.deepEqual(Buffer.from(await result.response.arrayBuffer()), Buffer.from([0, 1, 2, 250, 255]));
+});
+
+test("non-members cannot read channel history or files", async () => {
+  let result = await request("/api/auth/register", { method: "POST", body: JSON.stringify({ loginId: "staff02", displayName: "職員02", password: "staff-pass" }) });
+  assert.equal(result.response.status, 201);
+  secondUserId = result.json.user.id;
+  result = await request(`/api/admin/users/${secondUserId}/approve`, { method: "POST", headers: { cookie: adminCookie } });
+  assert.equal(result.response.status, 200);
+  result = await request("/api/auth/login", { method: "POST", body: JSON.stringify({ loginId: "staff02", password: "staff-pass" }) });
+  assert.equal(result.response.status, 200);
+  secondUserCookie = result.response.headers.get("set-cookie").split(";")[0];
+
+  result = await request(`/api/channels/${channelId}/messages`, { headers: { cookie: secondUserCookie } });
+  assert.equal(result.response.status, 404);
+  result = await request(`/api/files/${fileId}`, { headers: { cookie: secondUserCookie } });
+  assert.equal(result.response.status, 404);
+});
+
+test("a channel member can invite another approved user", async () => {
+  let result = await request(`/api/channels/${channelId}/members`, { method: "POST", headers: { cookie: userCookie }, body: JSON.stringify({ userId: secondUserId }) });
+  assert.equal(result.response.status, 200);
+  result = await request(`/api/channels/${channelId}/messages`, { headers: { cookie: secondUserCookie } });
+  assert.equal(result.response.status, 200);
+  assert.equal(result.json.messages[0].text, "引き継ぎです");
 });
 
 test("unauthenticated access is rejected", async () => {
