@@ -105,7 +105,9 @@ async function createChannel(event) {
 function openInviteDialog() {
   const select = $("#invite-options"); select.replaceChildren();
   const memberIds = new Set(state.activeChannel.members.map((member) => member.id));
-  for (const user of state.users.filter((item) => !memberIds.has(item.id))) { const option = document.createElement("option"); option.value = user.id; option.textContent = user.displayName; select.append(option); }
+  const candidates = state.users.filter((item) => item.status === "approved" && !memberIds.has(item.id));
+  if (!candidates.length) { alert("招待できる承認済みユーザーがいません"); return; }
+  for (const user of candidates) { const option = document.createElement("option"); option.value = user.id; option.textContent = user.displayName; select.append(option); }
   $("#invite-dialog").showModal();
 }
 
@@ -127,6 +129,6 @@ async function openAdmin() {
 
 document.querySelectorAll("[data-auth-tab]").forEach((button) => button.addEventListener("click", () => { document.querySelectorAll(".tab").forEach((item) => item.classList.remove("active")); button.classList.add("active"); $("#login-form").classList.toggle("hidden", button.dataset.authTab !== "login"); $("#register-form").classList.toggle("hidden", button.dataset.authTab !== "register"); setMessage(""); }));
 $("#login-form").addEventListener("submit", login); $("#register-form").addEventListener("submit", register); $("#message-form").addEventListener("submit", sendMessage); $("#channel-form").addEventListener("submit", createChannel); $("#invite-form").addEventListener("submit", inviteMember);
-$("#new-channel-button").addEventListener("click", openChannelDialog); $("#invite-button").addEventListener("click", openInviteDialog); $("#admin-button").addEventListener("click", openAdmin);
+$("#new-channel-button").addEventListener("click", openChannelDialog); $("#invite-button").addEventListener("click", openInviteDialog); $("#invite-cancel-button").addEventListener("click", () => $("#invite-dialog").close()); $("#admin-button").addEventListener("click", openAdmin);
 $("#logout-button").addEventListener("click", async () => { await api("/api/auth/logout", { method: "POST" }); state.user = null; state.channels = []; state.activeChannel = null; show("auth"); });
 checkSession().catch(() => show("auth"));
