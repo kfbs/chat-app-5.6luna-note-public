@@ -307,7 +307,8 @@ export async function createApp(options = {}) {
 
     if (method === "GET" && pathname === "/api/channels") {
       const user = requireUser(request, sessions, store);
-      return sendJson(response, 200, { channels: store.state.channels.filter((channel) => channel.memberIds.includes(user.id)).map((channel) => channelView(channel, store)) });
+      const channels = user.role === "admin" ? store.state.channels : store.state.channels.filter((channel) => channel.memberIds.includes(user.id));
+      return sendJson(response, 200, { channels: channels.map((channel) => channelView(channel, store)) });
     }
 
     const channelMatch = pathname.match(/^\/api\/channels\/([^/]+)(?:\/(messages|members|files))?$/);
@@ -324,11 +325,26 @@ export async function createApp(options = {}) {
       return sendJson(response, 201, { channel: channelView(channel, store) });
     }
 
+    const memberRemoveMatch = pathname.match(/^\/api\/channels\/([^/]+)\/members\/([^/]+)$/);
+    if (method === "DELETE" && memberRemoveMatch) {
+      const [, channelId, memberId] = memberRemoveMatch;
+      const actor = requireUser(request, sessions, store);
+      const channel = store.findChannel(channelId);
+      if (!channel) throw httpError(404, "チャンネルが見つかりません");
+      if (actor.role !== "admin" && channel.createdBy !== actor.id) throw httpError(403, "チャンネル作成者または管理者だけがメンバーを削除できます");
+      if (channel.createdBy === memberId) throw httpError(400, "チャンネル作成者は削除できません");
+      if (!channel.memberIds.includes(memberId)) throw httpError(404, "メンバーが見つかりません");
+      channel.memberIds = channel.memberIds.filter((id) => id !== memberId);
+      await store.save();
+      return sendJson(response, 200, { channel: channelView(channel, store) });
+    }
+
     if (channelMatch) {
       const [, channelId, action] = channelMatch;
       const user = requireUser(request, sessions, store);
       const channel = store.findChannel(channelId);
-      requireChannelMember(channel, user);
+      const adminMemberManagement = user.role === "admin" && method === "POST" && action === "members";
+      if (!adminMemberManagement) requireChannelMember(channel, user);
 
       if (method === "GET" && !action) return sendJson(response, 200, { channel: channelView(channel, store) });
 

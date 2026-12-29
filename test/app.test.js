@@ -117,6 +117,35 @@ test("a channel member can invite another approved user", async () => {
   assert.equal(result.json.messages[0].text, "引き継ぎです");
 });
 
+test("admin and channel creator can remove members", async () => {
+  let result = await request("/api/channels", { headers: { cookie: adminCookie } });
+  assert.equal(result.response.status, 200);
+  assert.equal(result.json.channels.some((channel) => channel.id === channelId), true);
+
+  result = await request(`/api/channels/${channelId}/members/${secondUserId}`, { method: "DELETE", headers: { cookie: adminCookie } });
+  assert.equal(result.response.status, 200);
+  assert.equal(result.json.channel.members.some((member) => member.id === secondUserId), false);
+
+  result = await request(`/api/channels/${channelId}/members`, { method: "POST", headers: { cookie: userCookie }, body: JSON.stringify({ userId: secondUserId }) });
+  assert.equal(result.response.status, 200);
+  result = await request(`/api/channels/${channelId}/members/${secondUserId}`, { method: "DELETE", headers: { cookie: userCookie } });
+  assert.equal(result.response.status, 200);
+  result = await request(`/api/channels/${channelId}/messages`, { headers: { cookie: secondUserCookie } });
+  assert.equal(result.response.status, 404);
+
+  result = await request(`/api/channels/${channelId}/members/${userId}`, { method: "DELETE", headers: { cookie: adminCookie } });
+  assert.equal(result.response.status, 400);
+});
+
+test("admin can invite an approved user without joining the channel", async () => {
+  const result = await request(`/api/channels/${channelId}/members`, { method: "POST", headers: { cookie: adminCookie }, body: JSON.stringify({ userId: secondUserId }) });
+  assert.equal(result.response.status, 200);
+  assert.equal(result.json.channel.members.some((member) => member.id === secondUserId), true);
+
+  const history = await request(`/api/channels/${channelId}/messages`, { headers: { cookie: adminCookie } });
+  assert.equal(history.response.status, 404);
+});
+
 test("admin routes are protected and rejected accounts cannot login", async () => {
   let result = await request("/api/admin/users", { headers: { cookie: userCookie } });
   assert.equal(result.response.status, 403);

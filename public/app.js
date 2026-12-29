@@ -41,8 +41,15 @@ function renderChannels() {
 async function selectChannel(channelId) {
   state.activeChannel = state.channels.find((channel) => channel.id === channelId); renderChannels();
   if (!state.activeChannel) return;
+  const isMember = state.activeChannel.members.some((member) => member.id === state.user.id);
+  const canManageMembers = state.user.role === "admin" || state.activeChannel.createdBy === state.user.id;
   $("#channel-title").textContent = state.activeChannel.name;
-  $("#message-form").classList.remove("hidden"); $("#invite-button").classList.remove("hidden");
+  $("#message-form").classList.toggle("hidden", !isMember);
+  $("#invite-button").classList.toggle("hidden", !isMember && !canManageMembers);
+  if (!isMember) {
+    $("#message-list").innerHTML = '<p class="muted">管理者はメンバー管理のみ利用できます。</p>';
+    return;
+  }
   const result = await api(`/api/channels/${channelId}/messages`); renderMessages(result.messages);
 }
 
@@ -104,16 +111,44 @@ async function createChannel(event) {
 
 function openInviteDialog() {
   const select = $("#invite-options"); select.replaceChildren();
+  const memberList = $("#current-member-list"); memberList.replaceChildren();
   const memberIds = new Set(state.activeChannel.members.map((member) => member.id));
+  const canInvite = memberIds.has(state.user.id) || state.user.role === "admin";
+  const canManageMembers = state.user.role === "admin" || state.activeChannel.createdBy === state.user.id;
+  for (const member of state.activeChannel.members) {
+    const row = document.createElement("div"); row.className = "member-row";
+    const name = document.createElement("span"); name.textContent = member.displayName; row.append(name);
+    if (canManageMembers && member.id !== state.activeChannel.createdBy) {
+      const removeButton = document.createElement("button"); removeButton.type = "button"; removeButton.className = "secondary"; removeButton.textContent = "削除";
+      removeButton.onclick = () => removeMember(member.id, member.displayName); row.append(removeButton);
+    }
+    memberList.append(row);
+  }
   const candidates = state.users.filter((item) => item.status === "approved" && !memberIds.has(item.id));
-  if (!candidates.length) { alert("招待できる承認済みユーザーがいません"); return; }
-  for (const user of candidates) { const option = document.createElement("option"); option.value = user.id; option.textContent = user.displayName; select.append(option); }
+  const addButton = $("#invite-add-button");
+  const message = $("#invite-message");
+  if (!canInvite) {
+    select.disabled = true; addButton.disabled = true; message.textContent = "管理者はメンバーの削除だけ実行できます";
+  } else if (!candidates.length) {
+    select.disabled = true; addButton.disabled = true; message.textContent = "追加できる承認済みユーザーがいません";
+  } else {
+    select.disabled = false; addButton.disabled = false; message.textContent = "";
+    for (const user of candidates) { const option = document.createElement("option"); option.value = user.id; option.textContent = user.displayName; select.append(option); }
+  }
   $("#invite-dialog").showModal();
 }
 
 async function inviteMember(event) {
   event.preventDefault(); if (!state.activeChannel) return;
-  try { await api(`/api/channels/${state.activeChannel.id}/members`, { method: "POST", body: JSON.stringify({ userId: event.target.elements.userId.value }) }); $("#invite-dialog").close(); await loadChannels(); }
+  const userId = event.target.elements.userId.value;
+  if (!userId) { alert("追加するユーザーを選択してください"); return; }
+  try { await api(`/api/channels/${state.activeChannel.id}/members`, { method: "POST", body: JSON.stringify({ userId }) }); $("#invite-dialog").close(); await loadChannels(); }
+  catch (error) { alert(error.message); }
+}
+
+async function removeMember(memberId, displayName) {
+  if (!confirm(`${displayName} をチャンネルから削除しますか？`)) return;
+  try { await api(`/api/channels/${state.activeChannel.id}/members/${memberId}`, { method: "DELETE" }); await loadChannels(); }
   catch (error) { alert(error.message); }
 }
 

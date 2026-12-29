@@ -7,11 +7,12 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
-async function loadUi() {
+async function loadUi({ admin = false } = {}) {
   const source = await fs.readFile(path.join(ROOT, "..", "public", "app.js"), "utf8");
   const handlers = new Map();
   const elements = new Map();
   const channelButtons = [];
+  const currentUser = admin ? { id: "admin-1", displayName: "管理者", role: "admin", status: "approved" } : { id: "user-1", displayName: "利用者", role: "user", status: "approved" };
   let dialogCloseCount = 0;
   let dialogOpenCount = 0;
   let alertMessages = [];
@@ -20,12 +21,14 @@ async function loadUi() {
     classList: { toggle() {}, remove() {} },
     elements: { userId: { value: "" } },
     files: [],
+    children: [],
     addEventListener(type, handler) { handlers.set(`${selector}:${type}`, handler); },
     close() { dialogCloseCount += 1; },
     showModal() { dialogOpenCount += 1; },
     replaceChildren() {},
     append(child) {
       if (selector === "#channel-list") channelButtons.push(child);
+      if (selector === "#invite-options") this.children.push(child);
     },
     reset() {},
     querySelectorAll() { return []; },
@@ -54,9 +57,9 @@ async function loadUi() {
     btoa() { return ""; },
     document,
     fetch: async (url) => {
-      if (url === "/api/me") return { ok: true, json: async () => ({ user: { id: "user-1", displayName: "利用者", role: "user" } }) };
-      if (url === "/api/users") return { ok: true, json: async () => ({ users: [{ id: "user-1", displayName: "利用者" }] }) };
-      if (url === "/api/channels") return { ok: true, json: async () => ({ channels: [{ id: "channel-1", name: "連絡", members: [{ id: "user-1" }] }] }) };
+      if (url === "/api/me") return { ok: true, json: async () => ({ user: currentUser }) };
+      if (url === "/api/users") return { ok: true, json: async () => ({ users: admin ? [currentUser, { id: "user-2", displayName: "職員02", role: "user", status: "approved" }] : [currentUser] }) };
+      if (url === "/api/channels") return { ok: true, json: async () => ({ channels: [{ id: "channel-1", name: "連絡", createdBy: "user-1", members: [{ id: "user-1" }] }] }) };
       if (url === "/api/channels/channel-1/messages") return { ok: true, json: async () => ({ messages: [] }) };
       return { ok: true, json: async () => ({}) };
     }
@@ -83,13 +86,30 @@ test("メンバー追加のキャンセルでダイアログを閉じる", async
   assert.equal(ui.dialogCloseCount, 1);
 });
 
-test("招待候補がいない場合は空のメンバー追加ダイアログを開かない", async () => {
+test("招待候補がいなくてもメンバー管理ダイアログを開ける", async () => {
   const ui = await loadUi();
   await ui.channelButtons[0].onclick();
   const openDialog = ui.handlers.get("#invite-button:click");
 
   await openDialog();
 
-  assert.equal(ui.dialogOpenCount, 0);
-  assert.deepEqual(ui.alertMessages, ["招待できる承認済みユーザーがいません"]);
+  assert.equal(ui.dialogOpenCount, 1);
+  assert.deepEqual(ui.alertMessages, []);
+});
+
+test("メンバー管理ダイアログに現在のメンバー一覧と追加操作領域がある", async () => {
+  const html = await fs.readFile(path.join(ROOT, "..", "public", "index.html"), "utf8");
+
+  assert.match(html, /id="current-member-list"/);
+  assert.match(html, /id="invite-add-button"/);
+});
+
+test("管理者は非メンバーでも承認済みユーザーの追加操作を使える", async () => {
+  const ui = await loadUi({ admin: true });
+  await ui.channelButtons[0].onclick();
+  await ui.handlers.get("#invite-button:click")();
+
+  assert.equal(ui.elements.get("#invite-options").disabled, false);
+  assert.equal(ui.elements.get("#invite-add-button").disabled, false);
+  assert.equal(ui.elements.get("#invite-options").children.some((option) => option.value === "admin-1"), true);
 });

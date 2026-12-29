@@ -41,7 +41,7 @@
           <button id="admin-button" class="secondary full hidden">管理者画面</button>
         </aside>
         <section class="chat card">
-          <div class="chat-heading"><h2 id="channel-title">チャンネルを選択</h2><button id="invite-button" class="secondary hidden">メンバー追加</button></div>
+          <div class="chat-heading"><h2 id="channel-title">チャンネルを選択</h2><button id="invite-button" class="secondary hidden">メンバー管理</button></div>
           <div id="message-list" class="message-list"><p class="muted">チャンネルを選択してください。</p></div>
           <form id="message-form" class="message-form hidden">
             <textarea name="text" rows="2" maxlength="5000" placeholder="メッセージを入力" required></textarea>
@@ -63,9 +63,12 @@
 
   <dialog id="invite-dialog">
     <form method="dialog" id="invite-form">
-      <h2>メンバーを追加</h2>
-      <label>ユーザー<select name="userId" id="invite-options"></select></label>
-      <div class="dialog-actions"><button id="invite-cancel-button" type="button" class="secondary">キャンセル</button><button value="default" type="submit">追加</button></div>
+      <h2>メンバー管理</h2>
+      <h3>現在のメンバー</h3>
+      <div id="current-member-list" class="member-list"></div>
+      <label>追加するユーザー<select name="userId" id="invite-options"></select></label>
+      <p id="invite-message" class="muted" role="status"></p>
+      <div class="dialog-actions"><button id="invite-cancel-button" type="button" class="secondary">キャンセル</button><button id="invite-add-button" value="default" type="submit">追加</button></div>
     </form>
   </dialog>
 
