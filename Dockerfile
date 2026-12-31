@@ -5,7 +5,8 @@ ENV NODE_ENV=production \
     PORT=3000 \
     DATA_DIR=/data
 
-COPY package.json ./
+COPY package*.json ./
+RUN npm ci --omit=dev
 COPY src ./src
 COPY public ./public
 

@@ -2,12 +2,12 @@ services:
   luna-note:
     build: .
     ports:
-      - "3001:3000"
+      - "${LUNA_NOTE_BIND_ADDRESS:-0.0.0.0}:3001:3000"
     environment:
       PORT: "3000"
       DATA_DIR: /data
       ADMIN_ID: ${ADMIN_ID:-admin}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin1234}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORDを設定してください}
       ADMIN_DISPLAY_NAME: ${ADMIN_DISPLAY_NAME:-システム管理者}
     volumes:
       - luna-note-data:/data

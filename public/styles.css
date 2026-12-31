@@ -20,6 +20,7 @@ input, textarea, select { width: 100%; padding: .65rem .75rem; border: 1px solid
 .message { min-height: 1.4rem; color: #ad4d3c; }
 .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
 .topbar strong { color: #166074; margin-right: .75rem; }
+.topbar-actions { display: flex; gap: .5rem; }
 .app-grid { display: grid; grid-template-columns: 280px 1fr; gap: 1rem; min-height: 70vh; }
 .sidebar, .chat { padding: 1rem; }
 .section-heading, .chat-heading { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
@@ -37,10 +38,32 @@ input, textarea, select { width: 100%; padding: .65rem .75rem; border: 1px solid
 .mine .bubble { background: #d8eff2; }
 .message-meta { color: #6d7c82; font-size: .75rem; margin-bottom: .25rem; }
 .message-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.message-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .45rem; }
+.message-action { padding: .2rem .45rem; font-size: .75rem; }
+.reaction-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+.reaction-badge { padding: .2rem .45rem; border: 1px solid #c7dadd; border-radius: 999px; background: #fff; }
+.reaction-badge.active { border-color: #166074; background: #d8eff2; }
+.reaction-menu { position: relative; }
+.reaction-menu summary { list-style: none; }
+.reaction-menu summary::-webkit-details-marker { display: none; }
+.reaction-add { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border: 1px solid #c7dadd; border-radius: 50%; color: #166074; background: #fff; cursor: pointer; font-size: 1.05rem; line-height: 1; }
+.reaction-add:hover, .reaction-add:focus-visible { border-color: #166074; background: #e4f5f6; }
+.reaction-options { position: absolute; z-index: 5; bottom: calc(100% + .35rem); left: 0; display: grid; grid-template-columns: repeat(3, 2.2rem); gap: .25rem; padding: .4rem; border: 1px solid #c7dadd; border-radius: 10px; background: #fff; box-shadow: 0 8px 24px #15333b26; }
+.reaction-choice { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 0; border-radius: 7px; background: transparent; cursor: pointer; font-size: 1.15rem; }
+.reaction-choice:hover, .reaction-choice:focus-visible, .reaction-choice.selected { background: #d8eff2; }
 .attachment { display: inline-block; margin-top: .5rem; color: #166074; }
+.attachment-preview { display: block; max-width: min(520px, 100%); max-height: 420px; margin-top: .5rem; border: 1px solid #dce6e8; border-radius: 8px; object-fit: contain; background: #fff; }
+.attachment-markdown { margin-top: .5rem; padding: .75rem; max-width: min(720px, 100%); overflow-wrap: anywhere; background: #fff; border: 1px solid #dce6e8; border-radius: 8px; }
+.attachment-markdown :first-child { margin-top: 0; }
+.attachment-markdown :last-child { margin-bottom: 0; }
+.attachment-markdown pre { overflow-x: auto; padding: .65rem; background: #f0f5f6; border-radius: 6px; }
+.attachment-markdown code { padding: .1rem .25rem; background: #f0f5f6; border-radius: 4px; }
 .message-form { border-top: 1px solid #e4ecee; padding-top: 1rem; }
-.composer-actions { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .5rem; }
-.composer-actions input { padding: .3rem; }
+.composer-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .5rem; }
+.file-drop-zone { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .5rem; padding: .7rem; border: 1px dashed #9cb9bd; border-radius: 8px; color: #49666b; background: #f8fbfb; }
+.file-drop-zone.dragging { border-color: #166074; background: #e4f5f6; }
+.file-drop-zone input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.file-select-button { padding: .35rem .6rem; border: 1px solid #9cb9bd; border-radius: 6px; color: #166074; background: #fff; cursor: pointer; }
 dialog { border: 0; border-radius: 14px; padding: 0; width: min(440px, calc(100% - 2rem)); box-shadow: 0 12px 50px #15333b55; }
 dialog::backdrop { background: #102e3544; }
 dialog form { display: grid; gap: 1rem; padding: 1.25rem; }
@@ -50,8 +73,21 @@ fieldset { border: 1px solid #dce6e8; border-radius: 8px; max-height: 220px; ove
 .dialog-actions { display: flex; justify-content: flex-end; gap: .5rem; }
 .admin-user { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .75rem 0; border-bottom: 1px solid #e4ecee; }
 .admin-actions { display: flex; gap: .35rem; }
+.audit-panel { margin: 1rem 0; padding: .85rem; border: 1px solid #dce6e8; border-radius: 8px; }
+.audit-panel h3 { margin: 0 0 .5rem; }
+.audit-list { display: grid; gap: .35rem; max-height: 180px; overflow: auto; color: #537078; font-size: .85rem; }
+.audit-row { padding: .35rem 0; border-bottom: 1px solid #edf2f3; }
 .member-list { display: grid; gap: .5rem; margin-bottom: 1rem; }
 .member-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem .65rem; border: 1px solid #e4ecee; border-radius: .5rem; }
+.reply-preview { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .55rem .7rem; border-left: 3px solid #4b8f8c; background: #f1f8f7; color: #31505a; border-radius: .4rem; font-size: .9rem; }
+.reply-preview span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reply-quote { margin: .45rem 0; padding: .4rem .6rem; border-left: 3px solid #9bb9b8; background: #f4f8f8; color: #537078; font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mfa-panel { margin: 1rem 0; padding: .85rem; border: 1px solid #dce6e8; border-radius: 8px; }
+.mfa-panel h3 { margin: 0 0 .35rem; }
+.mfa-panel p { margin: 0 0 .75rem; }
+.mfa-qr-figure { margin: 1rem 0; padding: .75rem; width: fit-content; background: #fff; border: 1px solid #dce6e8; }
+.mfa-qr-figure img { display: block; width: 240px; height: 240px; }
+.copy-value { display: block; padding: .65rem; overflow-wrap: anywhere; color: #31505a; background: #f2f7f8; border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .8rem; white-space: pre-wrap; }
 .hidden { display: none !important; }
 @media (max-width: 700px) {
   .container { padding: .6rem; }

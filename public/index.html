@@ -18,6 +18,7 @@
       <form id="login-form" class="auth-form">
         <label>ID<input name="loginId" autocomplete="username" required></label>
         <label>パスワード<input name="password" type="password" autocomplete="current-password" required></label>
+        <label>管理者認証コード（設定済みの場合）<input name="mfaCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label>
         <button type="submit">ログイン</button>
       </form>
       <form id="register-form" class="auth-form hidden">
@@ -32,7 +33,7 @@
     <section id="app-view" class="hidden">
       <header class="topbar">
         <div><strong>LUNA NOTE</strong><span id="current-user" class="muted"></span></div>
-        <button id="logout-button" class="secondary">ログアウト</button>
+        <div class="topbar-actions"><button id="password-change-button" class="secondary">パスワード変更</button><button id="logout-button" class="secondary">ログアウト</button></div>
       </header>
       <div class="app-grid">
         <aside class="sidebar card">
@@ -44,8 +45,10 @@
           <div class="chat-heading"><h2 id="channel-title">チャンネルを選択</h2><button id="invite-button" class="secondary hidden">メンバー管理</button></div>
           <div id="message-list" class="message-list"><p class="muted">チャンネルを選択してください。</p></div>
           <form id="message-form" class="message-form hidden">
-            <textarea name="text" rows="2" maxlength="5000" placeholder="メッセージを入力" required></textarea>
-            <div class="composer-actions"><input id="file-input" type="file"><button type="submit">送信</button></div>
+            <div id="reply-preview" class="reply-preview hidden"><span id="reply-preview-text"></span><button id="reply-cancel-button" type="button" class="secondary">返信を解除</button></div>
+            <textarea name="text" rows="2" maxlength="5000" placeholder="メッセージを入力"></textarea>
+            <div id="file-drop-zone" class="file-drop-zone"><span>ファイルをここへドラッグ＆ドロップ</span><span class="muted">または</span><label for="file-input" class="file-select-button">ファイルを選択</label><input id="file-input" type="file"><span id="file-name" class="muted">ファイル未選択</span></div>
+            <div class="composer-actions"><button type="submit">送信</button></div>
           </form>
         </section>
       </div>
@@ -57,7 +60,7 @@
       <h2>チャンネルを作成</h2>
       <label>チャンネル名<input name="name" required maxlength="100"></label>
       <fieldset><legend>参加メンバー</legend><div id="member-options"></div></fieldset>
-      <div class="dialog-actions"><button value="cancel" class="secondary">キャンセル</button><button value="default" type="submit">作成</button></div>
+      <div class="dialog-actions"><button id="channel-cancel-button" type="button" class="secondary">キャンセル</button><button type="submit">作成</button></div>
     </form>
   </dialog>
 
@@ -75,7 +78,39 @@
   <dialog id="admin-dialog">
     <form method="dialog" id="admin-form">
       <div class="section-heading"><h2>ユーザー管理</h2><button value="cancel" class="secondary">閉じる</button></div>
+      <section class="mfa-panel">
+        <h3>管理者MFA</h3>
+        <p id="mfa-status" class="muted"></p>
+        <button id="mfa-setup-button" type="button" class="secondary">認証アプリを設定</button>
+      </section>
+      <section class="audit-panel">
+        <h3>承認・却下の履歴</h3>
+        <div id="admin-audit-list" class="audit-list"></div>
+      </section>
       <div id="admin-user-list"></div>
+    </form>
+  </dialog>
+
+  <dialog id="mfa-dialog">
+    <form method="dialog" id="mfa-form">
+      <h2>管理者MFAの設定</h2>
+      <p>Google Authenticatorなどを使う場合は、認証アプリ内の「QRコードをスキャン」から読み取ってください。iPhoneの「パスワード」を使う場合は、QR読み取り後にLUNA NOTE用のアカウントを選ぶか作成し、「確認コードを設定」します。登録先に「LUNA NOTE（管理者）」と表示されない場合は、パスワード項目の編集から設定キーを登録してください。登録後に表示される6桁コードを下に入力して有効化します。QRを読み取っただけでは、この画面やLUNA NOTEのユーザー一覧には追加されません。</p>
+      <label>秘密鍵<code id="mfa-secret" class="copy-value"></code></label>
+      <figure class="mfa-qr-figure"><img id="mfa-qr" width="240" height="240" alt="認証アプリ登録用QRコード"></figure>
+      <label>登録URI（手動登録用）<code id="mfa-otpauth-uri" class="copy-value"></code></label>
+      <label>認証コード<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+      <div class="dialog-actions"><button id="mfa-cancel-button" type="button" class="secondary">キャンセル</button><button type="submit">MFAを有効化</button></div>
+    </form>
+  </dialog>
+  <dialog id="password-change-dialog">
+    <form method="dialog" id="password-change-form">
+      <h2>パスワード変更</h2>
+      <p class="muted">変更後は現在のログインを終了し、新しいパスワードで再ログインします。</p>
+      <label>現在のパスワード<input name="currentPassword" type="password" autocomplete="current-password" required></label>
+      <label>新しいパスワード<input name="newPassword" type="password" autocomplete="new-password" minlength="6" maxlength="1024" required></label>
+      <label>管理者認証コード（MFA設定時）<input name="mfaCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"></label>
+      <p id="password-change-message" class="message" role="status"></p>
+      <div class="dialog-actions"><button id="password-change-cancel-button" type="button" class="secondary">キャンセル</button><button type="submit">変更する</button></div>
     </form>
   </dialog>
   <script src="/app.js" defer></script>
