@@ -60,7 +60,7 @@
 | 悪意ある添付ファイル | マジックバイトでMIME判定、実行形式をインライン表示しない、1ファイル20MB、総量1GB、ランダムID、0600 | 実ディスク空き容量監視、削除・クリーンアップ、コンテナ上の実負荷試験は未実施 |
 | 大量リクエスト | JSON 32MB、処理中リクエスト200件、ログイン試行制限 | 接続受付、CPU、帯域、プロキシ・ファイアウォール側の制限は未評価 |
 | 監査情報の漏えい | 監査履歴の対象を管理者に限定し、認証成功・失敗ではパスワード・TOTP・IP・セッション値を保存しない。MFA設定、パスワード変更、ログアウトも秘密情報を含めず記録する。API JSONは`no-store` | ログ収集先が増えた場合の保持期間・アクセス管理・個人情報方針は未整理 |
-| Docker経由の侵害 | 非rootユーザー、read-only root filesystem、`cap_drop: ALL`、`no-new-privileges`、tmpfsのnoexec/nosuid | Docker daemon権限、公開ネットワーク、イメージ脆弱性スキャン、実コンテナ検証は未完了 |
+| Docker経由の侵害 | 非rootユーザー、read-only root filesystem、`cap_drop: ALL`、`no-new-privileges`、tmpfsのnoexec/nosuid。実イメージbuild、起動、healthcheck、HTTP health endpointを検証済み | Docker daemon権限、公開ネットワーク、イメージ脆弱性スキャンは未評価 |
 
 ## 5. 検証状況
 
@@ -72,16 +72,16 @@
 
 確認できていないもの:
 
-- `npm run verify:docker`: Docker DesktopのNamed Pipeへアクセスできず、build・起動・healthcheckを完了できていない。
+- `npm run verify:docker`: Dockerイメージbuild、コンテナ起動、healthcheck、HTTP health endpointを確認済み（昇格権限で実行）。
 - `npm run security:audit`: `registry.npmjs.org`の名前解決に失敗し、npm監査結果を取得できていない。
 - 院内ネットワーク上での盗聴・改ざん・到達元制限・プロキシ設定。
 - 正式な要件定義書との完全な差分レビュー。
 
 ## 6. 優先する次の確認
 
-1. Docker Desktopの起動状態とNamed Pipeアクセス権を直し、`npm run verify:docker`を完了する。
-2. ネットワーク接続を復旧し、`npm run security:audit`を実行して結果を記録する。
-3. HTTPを残す場合の専用VLAN、到達元制限、外部公開禁止、監視の運用手順を確定する。
-4. MFA再設定・復旧、監査ログ保持期間を要件と運用責任者に確認する。
+1. ネットワーク接続を復旧し、`npm run security:audit`を実行して結果を記録する。
+2. HTTPを残す場合の専用VLAN、到達元制限、外部公開禁止、監視の運用手順を確定する。
+3. MFA再設定・復旧、監査ログ保持期間を要件と運用責任者に確認する。
+4. Docker daemon権限とコンテナイメージ脆弱性スキャンを別途確認する。
 
 この文書は「安全」と判定するための証明ではなく、実装と未確認リスクをレビュー可能にするための作業文書です。

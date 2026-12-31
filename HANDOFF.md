@@ -7,7 +7,7 @@
 - ブランチ: `work`
 - 最新の実装コミット: `7e281c4 Reject password reuse`
 - レビュー提出先: `https://github.com/kfbs/chat-app-5.6luna-note-public`
-- 公開済みレビュータグ: `v0.1.12`（公開リポジトリの`main`と同一コミット）
+- 公開済みレビュータグ: `v0.1.13`（公開リポジトリの`main`と同一コミット）
 - ユーザーの指示により、公開リポジトリの`main`とレビュー用タグをpush済み。以後のレビュー対象更新は、新しいタグを付けて公開リポジトリへ反映する。
 - 旧環境の未push 77コミット（`43cd9ab`を含む）は新環境へ移行できなかったため、`243b6ef`を基点に要件定義書から実装を再構築した。
 - 自動開発タイマー「LUNA NOTE 開発継続」はこのスレッドで継続中。
@@ -37,7 +37,7 @@
 
 - `npm test`: 44件成功。
 - `npm run verify`: 成功（テスト、Node構文、差分、Docker静的検査、Compose設定を含む）。
-- `npm run verify:docker`: Docker Desktopの名前付きパイプへの権限エラーで実コンテナ検証は未実施。
+- `npm run verify:docker`: 昇格権限で実行し、Docker build、コンテナ起動、healthcheck、HTTP health endpointに成功。
 - `npm run security:audit`: `registry.npmjs.org`の名前解決エラー（`ENOTFOUND`）で監査結果を取得できていない。
 - ブラウザによる過去の動作確認結果は、実行環境の再現性を別途確認する必要がある。
 - ユーザー承認なしに未使用イメージ、永続ボリューム、Git履歴を削除しない。
