@@ -625,3 +625,16 @@ test("production server rejects a weak initial admin password", async () => {
   assert.notEqual(result.code, 0);
   assert.match(result.stderr, /12文字以上のADMIN_PASSWORD/);
 });
+
+test("password change rejects reusing the current password", async () => {
+  const login = await request("/api/auth/login", { method: "POST", body: JSON.stringify({ loginId: "staff02", password: "staff-pass-2" }) });
+  assert.equal(login.response.status, 200);
+  const cookie = login.response.headers.get("set-cookie").split(";")[0];
+  const result = await request("/api/auth/password", {
+    method: "POST",
+    headers: { cookie },
+    body: JSON.stringify({ currentPassword: "staff-pass-2", newPassword: "staff-pass-2" })
+  });
+  assert.equal(result.response.status, 400);
+  assert.match(result.json.error, /現在と異なる/);
+});

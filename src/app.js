@@ -656,6 +656,12 @@ export async function createApp(options = {}) {
         }
       }
 
+      if (verifyPassword(newPassword, user.passwordHash)) {
+        recordAuditEvent(store, "password.change_failed", user.id, user.id);
+        await store.save();
+        throw httpError(400, "新しいパスワードは現在と異なるものを設定してください");
+      }
+
       user.passwordHash = hashPassword(newPassword);
       if (mfaSecret) user.mfaSecretEncrypted = encryptMfaSecret(mfaSecret, deriveMfaKey(newPassword));
       if (session) delete session.passwordChangeFailures;
