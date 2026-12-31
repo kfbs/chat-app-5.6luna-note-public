@@ -238,7 +238,25 @@ test("non-members cannot read channel history or files", async () => {
 });
 
 test("user can change password and the previous session is invalidated", async () => {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const failed = await request("/api/auth/password", {
+      method: "POST",
+      headers: { cookie: secondUserCookie },
+      body: JSON.stringify({ currentPassword: "wrong-current-password", newPassword: "staff-pass-2" })
+    });
+    assert.equal(failed.response.status, 401);
+  }
   let result = await request("/api/auth/password", {
+    method: "POST",
+    headers: { cookie: secondUserCookie },
+    body: JSON.stringify({ currentPassword: "wrong-current-password", newPassword: "staff-pass-2" })
+  });
+  assert.equal(result.response.status, 429);
+  result = await request("/api/auth/login", { method: "POST", body: JSON.stringify({ loginId: "staff02", password: "staff-pass" }) });
+  assert.equal(result.response.status, 200);
+  secondUserCookie = result.response.headers.get("set-cookie").split(";")[0];
+
+  result = await request("/api/auth/password", {
     method: "POST",
     headers: { cookie: secondUserCookie },
     body: JSON.stringify({ currentPassword: "staff-pass", newPassword: "staff-pass-2" })

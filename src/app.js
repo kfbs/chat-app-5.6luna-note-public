@@ -13,6 +13,7 @@ const MAX_SESSIONS = 10_000;
 const MAX_BODY_BYTES = 32 * 1024 * 1024;
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const MAX_PASSWORD_LENGTH = 1024;
+const PASSWORD_CHANGE_FAILURE_LIMIT = 5;
 const DEFAULT_MAX_ACTIVE_REQUESTS = 200;
 const DEFAULT_MAX_UPLOAD_TOTAL_BYTES = 1 * 1024 * 1024 * 1024;
 const LOGIN_FAILURE_LIMIT = 5;
@@ -626,10 +627,17 @@ export async function createApp(options = {}) {
       const body = await readBody(request);
       const currentPassword = typeof body.currentPassword === "string" ? body.currentPassword : "";
       const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";
+      const { session } = requestSession(request, sessions);
       if (newPassword.length < 6 || newPassword.length > MAX_PASSWORD_LENGTH) {
         throw httpError(400, "新しいパスワードは6〜1024文字で入力してください");
       }
+      if ((session?.passwordChangeFailures || 0) >= PASSWORD_CHANGE_FAILURE_LIMIT) {
+        recordAuditEvent(store, "password.change_rate_limited", user.id, user.id);
+        await store.save();
+        throw httpError(429, "パスワード変更の試行回数が多すぎます。再ログインしてから再試行してください");
+      }
       if (currentPassword.length > MAX_PASSWORD_LENGTH || !verifyPassword(currentPassword, user.passwordHash)) {
+        if (session) session.passwordChangeFailures = (session.passwordChangeFailures || 0) + 1;
         recordAuditEvent(store, "password.change_failed", user.id, user.id);
         await store.save();
         throw httpError(401, "現在のパスワードが正しくありません");
@@ -639,6 +647,7 @@ export async function createApp(options = {}) {
       if (user.role === "admin" && user.mfaEnabled === true) {
         mfaSecret = decryptMfaSecret(user.mfaSecretEncrypted, deriveMfaKey(currentPassword));
         if (!mfaSecret || !verifyTotp(mfaSecret, body.mfaCode)) {
+          if (session) session.passwordChangeFailures = (session.passwordChangeFailures || 0) + 1;
           recordAuditEvent(store, "password.change_failed", user.id, user.id);
           await store.save();
           throw httpError(401, "認証コードが正しくありません");
@@ -647,6 +656,7 @@ export async function createApp(options = {}) {
 
       user.passwordHash = hashPassword(newPassword);
       if (mfaSecret) user.mfaSecretEncrypted = encryptMfaSecret(mfaSecret, deriveMfaKey(newPassword));
+      if (session) delete session.passwordChangeFailures;
       recordAuditEvent(store, "password.changed", user.id, user.id);
       for (const [token, candidate] of sessions) {
         if (candidate.userId === user.id) sessions.delete(token);
