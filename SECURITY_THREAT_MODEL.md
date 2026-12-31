@@ -73,15 +73,14 @@
 確認できていないもの:
 
 - `npm run verify:docker`: Dockerイメージbuild、コンテナ起動、healthcheck、HTTP health endpointを確認済み（昇格権限で実行）。
-- `npm run security:audit`: `registry.npmjs.org`の名前解決に失敗し、npm監査結果を取得できていない。
+- `npm run security:audit`: production依存関係について`found 0 vulnerabilities`を確認（2026-12-31、昇格権限で実行）。
 - 院内ネットワーク上での盗聴・改ざん・到達元制限・プロキシ設定。
 - 正式な要件定義書との完全な差分レビュー。
 
 ## 6. 優先する次の確認
 
-1. ネットワーク接続を復旧し、`npm run security:audit`を実行して結果を記録する。
-2. HTTPを残す場合の専用VLAN、到達元制限、外部公開禁止、監視の運用手順を確定する。
-3. MFA再設定・復旧、監査ログ保持期間を要件と運用責任者に確認する。
-4. Docker daemon権限とコンテナイメージ脆弱性スキャンを別途確認する。
+1. HTTPを残す場合の専用VLAN、到達元制限、外部公開禁止、監視の運用手順を確定する。
+2. MFA再設定・復旧、監査ログ保持期間を要件と運用責任者に確認する。
+3. Docker daemon権限とコンテナイメージ脆弱性スキャンを別途確認する。
 
 この文書は「安全」と判定するための証明ではなく、実装と未確認リスクをレビュー可能にするための作業文書です。

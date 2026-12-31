@@ -112,7 +112,7 @@
 13. **依存関係・コンテナ・設定の再現可能なスキャン** — npm監査とDocker設定の静的検査を追加
    - `npm run security:audit`でproduction依存関係のHigh以上の既知脆弱性を確認する。
    - レジストリ接続に依存するため、通常の`npm run verify`とは分離する。
-   - 未確認: この環境では`registry.npmjs.org`の名前解決に失敗し、監査結果を取得できていない。2026-12-31にも`npm run security:audit`を再実行したが、`ENOTFOUND registry.npmjs.org`で終了した。
+   - 実行済み: `npm run security:audit`を昇格権限で実行し、production依存関係について`found 0 vulnerabilities`を確認した（2026-12-31）。
    - 実装済み: `npm run verify`でDockerfileとComposeの非root実行、read-only、capability、no-new-privileges、tmpfs、待受アドレス設定を静的検査する。
    - 実装済み: 昇格権限で`npm run verify:docker`を実行し、Dockerイメージbuild、コンテナ起動、healthcheck、HTTP health endpointを確認した。
    - 残課題: コンテナイメージの脆弱性スキャン、Docker Engine自体の権限評価。
