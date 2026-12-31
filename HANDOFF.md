@@ -5,9 +5,9 @@
 - 対象リポジトリ: `kfbs/chat-app-5.6luna-note`
 - 要件定義書: `/workspace/attachments/44db0ad2-a053-45b5-aa0f-342dd67c288b/要件定義書.md`
 - ブランチ: `work`
-- 最新の実装コミット: `7e281c4 Reject password reuse`
+- 最新の実装コミット: `ff31a17 Audit registration requests`
 - レビュー提出先: `https://github.com/kfbs/chat-app-5.6luna-note-public`
-- 公開済みレビュータグ: `v0.1.13`（公開リポジトリの`main`と同一コミット）
+- 公開済みレビュータグ: `v0.1.14`（公開リポジトリの`main`と同一コミット）
 - ユーザーの指示により、公開リポジトリの`main`とレビュー用タグをpush済み。以後のレビュー対象更新は、新しいタグを付けて公開リポジトリへ反映する。
 - 旧環境の未push 77コミット（`43cd9ab`を含む）は新環境へ移行できなかったため、`243b6ef`を基点に要件定義書から実装を再構築した。
 - 自動開発タイマー「LUNA NOTE 開発継続」はこのスレッドで継続中。
