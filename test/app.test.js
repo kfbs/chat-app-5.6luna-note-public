@@ -443,7 +443,7 @@ test("admin must enroll and provide TOTP after MFA setup", async () => {
   assert.match(result.json.otpauthUri, /^otpauth:\/\/totp\//);
   assert.match(result.json.qrSvg, /^<svg[\s>]/);
   assert.match(result.json.qrSvg, /viewBox=/);
-  const secret = result.json.secret;
+  let secret = result.json.secret;
 
   result = await request("/api/auth/mfa/setup/confirm", {
     method: "POST",
@@ -453,6 +453,30 @@ test("admin must enroll and provide TOTP after MFA setup", async () => {
   assert.equal(result.response.status, 400);
   result = await request("/api/admin/users", { headers: { cookie: adminCookie } });
   assert.equal(result.json.auditEvents.some((event) => event.type === "mfa.setup_failed" && event.actor.id === event.target.id), true);
+
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    result = await request("/api/auth/mfa/setup/confirm", {
+      method: "POST",
+      headers: { cookie: adminCookie },
+      body: JSON.stringify({ code: "000000" })
+    });
+    assert.equal(result.response.status, 400);
+  }
+  result = await request("/api/auth/mfa/setup/confirm", {
+    method: "POST",
+    headers: { cookie: adminCookie },
+    body: JSON.stringify({ code: "000000" })
+  });
+  assert.equal(result.response.status, 429);
+  result = await request("/api/auth/mfa/setup/confirm", {
+    method: "POST",
+    headers: { cookie: adminCookie },
+    body: JSON.stringify({ code: currentTotp(secret) })
+  });
+  assert.equal(result.response.status, 400);
+  result = await request("/api/auth/mfa/setup/start", { method: "POST", headers: { cookie: adminCookie } });
+  assert.equal(result.response.status, 200);
+  secret = result.json.secret;
 
   result = await request("/api/auth/mfa/setup/confirm", {
     method: "POST",

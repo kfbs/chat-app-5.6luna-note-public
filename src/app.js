@@ -19,6 +19,7 @@ const LOGIN_FAILURE_LIMIT = 5;
 const LOGIN_FAILURE_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_FAILURE_MAX_ENTRIES = 10_000;
 const MFA_TIME_STEP_SECONDS = 30;
+const MFA_SETUP_FAILURE_LIMIT = 5;
 const MFA_ISSUER = "LUNA NOTE";
 const MFA_KEY_SALT = "luna-note-mfa-key-v1";
 const INLINE_ATTACHMENT_TYPES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf"]);
@@ -656,6 +657,7 @@ export async function createApp(options = {}) {
       if (!session || !session.mfaKey) throw httpError(401, "ログインし直してください");
       const secret = generateMfaSecret();
       session.mfaSetupSecret = secret;
+      session.mfaSetupFailures = 0;
       const otpauthUri = mfaOtpAuthUri(user, secret);
       const qrSvg = await QRCode.toString(otpauthUri, {
         type: "svg",
@@ -671,7 +673,15 @@ export async function createApp(options = {}) {
       const body = await readBody(request);
       const { session } = requestSession(request, sessions);
       if (!session || !session.mfaKey || !session.mfaSetupSecret) throw httpError(400, "先にMFA設定を開始してください");
+      if ((session.mfaSetupFailures || 0) >= MFA_SETUP_FAILURE_LIMIT) {
+        delete session.mfaSetupSecret;
+        delete session.mfaSetupFailures;
+        recordAuditEvent(store, "mfa.setup_rate_limited", user.id, user.id);
+        await store.save();
+        throw httpError(429, "認証コードの試行回数が上限に達しました。MFA設定をやり直してください");
+      }
       if (!verifyTotp(session.mfaSetupSecret, body.code)) {
+        session.mfaSetupFailures = (session.mfaSetupFailures || 0) + 1;
         recordAuditEvent(store, "mfa.setup_failed", user.id, user.id);
         await store.save();
         throw httpError(400, "認証コードが正しくありません");
@@ -680,6 +690,7 @@ export async function createApp(options = {}) {
       user.mfaEnabled = true;
       recordAuditEvent(store, "mfa.enabled", user.id, user.id);
       delete session.mfaSetupSecret;
+      delete session.mfaSetupFailures;
       session.mfaComplete = true;
       for (const [token, candidate] of sessions) {
         if (candidate.userId === user.id && candidate !== session) sessions.delete(token);
