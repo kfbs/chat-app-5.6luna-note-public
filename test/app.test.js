@@ -137,6 +137,27 @@ test("successful login is recorded without credentials or network identifiers", 
   assert.doesNotMatch(JSON.stringify(audit), /admin-pass|127\.0\.0\.1/);
 });
 
+test("admin audit API exposes only allowlisted fields", async () => {
+  const auditId = "audit-secret-field-test";
+  server.store.state.auditEvents.push({
+    id: auditId,
+    type: "auth.login_success",
+    at: new Date().toISOString(),
+    actorId: server.store.findUserByLogin("admin").id,
+    targetUserId: server.store.findUserByLogin("admin").id,
+    password: "must-not-be-returned",
+    sessionToken: "must-not-be-returned",
+    ipAddress: "192.0.2.1",
+    internalNote: "must-not-be-returned"
+  });
+  const result = await request("/api/admin/users", { headers: { cookie: adminCookie } });
+  assert.equal(result.response.status, 200);
+  const audit = result.json.auditEvents.find((event) => event.id === auditId);
+  assert.ok(audit);
+  assert.deepEqual(Object.keys(audit).sort(), ["actor", "at", "channelId", "channelName", "id", "target", "type"].sort());
+  assert.doesNotMatch(JSON.stringify(audit), /must-not-be-returned|192\.0\.2\.1/);
+});
+
 test("admin approves the account and user can login", async () => {
   let result = await request("/api/admin/users", { headers: { cookie: adminCookie } });
   assert.equal(result.response.status, 200);

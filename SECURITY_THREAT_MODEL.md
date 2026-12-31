@@ -66,7 +66,7 @@
 
 確認できているもの:
 
-- `npm test`: 42件すべて成功。
+- `npm test`: 43件すべて成功。
 - `npm run verify`: 機能テスト、構文チェック、`git diff --check`、Compose設定検証に成功。
 - APIの認証・認可、添付アクセス、Markdown無害化、MFA、Cookie、CSRF関連の回帰テストが存在する。
 
