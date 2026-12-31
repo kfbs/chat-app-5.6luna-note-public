@@ -131,6 +131,7 @@ test("管理者画面に承認・却下履歴の表示領域がある", async ()
 
   assert.match(html, /id="admin-audit-list"/);
   assert.match(source, /auditEvents/);
+  assert.match(source, /user\.registered/);
   assert.match(source, /auth\.login_success/);
   assert.match(source, /mfa\.setup_failed/);
   assert.match(source, /mfa\.setup_rate_limited/);

@@ -109,6 +109,11 @@ test("admin can login and a new account starts pending", async () => {
   assert.equal(result.response.status, 201);
   userId = result.json.user.id;
   assert.equal(result.json.user.role, "user");
+  const registrationAudit = server.store.state.auditEvents.findLast((event) => event.type === "user.registered");
+  assert.ok(registrationAudit);
+  assert.equal(registrationAudit.actorId, null);
+  assert.equal(registrationAudit.targetUserId, userId);
+  assert.deepEqual(Object.keys(registrationAudit).sort(), ["actorId", "at", "id", "targetUserId", "type"].sort());
 
   result = await request("/api/auth/login", { method: "POST", body: JSON.stringify({ loginId: "staff01", password: "staff-pass" }) });
   assert.equal(result.response.status, 403);

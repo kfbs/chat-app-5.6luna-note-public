@@ -563,6 +563,7 @@ export async function createApp(options = {}) {
       if (store.findUserByLogin(loginId)) throw httpError(409, "そのIDは既に登録されています");
       const user = { id: id("usr"), loginId, displayName, passwordHash: hashPassword(password), role: "user", status: "pending", createdAt: now() };
       store.state.users.push(user);
+      recordAuditEvent(store, "user.registered", null, user.id);
       await store.save();
       return sendJson(response, 201, { user: publicUser(user), message: "登録申請を受け付けました。管理者の承認をお待ちください" });
     }
