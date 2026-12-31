@@ -125,6 +125,18 @@ test("login security audit omits credentials and network identifiers", async () 
   assert.doesNotMatch(JSON.stringify(audit), /wrong-secret|admin|123456|127\.0\.0\.1/);
 });
 
+test("successful login is recorded without credentials or network identifiers", async () => {
+  const result = await request("/api/auth/login", { method: "POST", body: JSON.stringify({ loginId: "admin", password: "admin-pass" }) });
+  assert.equal(result.response.status, 200);
+  const admin = server.store.findUserByLogin("admin");
+  const audit = server.store.state.auditEvents.findLast((event) => event.type === "auth.login_success");
+  assert.ok(audit);
+  assert.equal(audit.actorId, admin.id);
+  assert.equal(audit.targetUserId, admin.id);
+  assert.deepEqual(Object.keys(audit).sort(), ["actorId", "at", "id", "targetUserId", "type"].sort());
+  assert.doesNotMatch(JSON.stringify(audit), /admin-pass|127\.0\.0\.1/);
+});
+
 test("admin approves the account and user can login", async () => {
   let result = await request("/api/admin/users", { headers: { cookie: adminCookie } });
   assert.equal(result.response.status, 200);

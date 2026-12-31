@@ -608,6 +608,8 @@ export async function createApp(options = {}) {
       loginFailures.delete(loginKey);
       const token = crypto.randomBytes(32).toString("base64url");
       sessions.set(token, { userId: user.id, credentialFingerprint: credentialFingerprint(user.passwordHash), createdAt: Date.now(), expiresAt: Date.now() + SESSION_TTL_MS, mfaComplete: true, mfaKey });
+      recordAuditEvent(store, "auth.login_success", user.id, user.id);
+      await store.save();
       return sendJson(response, 200, { user: publicUser(user) }, { "set-cookie": sessionCookie(token, SESSION_TTL_MS / 1000, cookieSecure) });
     }
 

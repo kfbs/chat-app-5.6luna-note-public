@@ -290,7 +290,7 @@ async function openAdmin() {
   } else {
     for (const event of auditEvents) {
       const row = document.createElement("div"); row.className = "audit-row";
-      const actionLabel = { "user.approve": "承認", "user.reject": "却下", "mfa.enabled": "MFA有効化", "mfa.setup_started": "MFA設定開始", "mfa.setup_failed": "MFA設定失敗", "mfa.setup_rate_limited": "MFA設定試行制限", "password.changed": "パスワード変更", "password.change_failed": "パスワード変更失敗", "password.change_rate_limited": "パスワード変更試行制限", "channel.member_added": "チャンネルメンバー追加", "channel.member_removed": "チャンネルメンバー削除", "auth.login_failed": "ログイン失敗", "auth.login_rate_limited": "ログイン制限", "auth.login_rejected": "ログイン拒否", "auth.logout": "ログアウト" }[event.type] || event.type;
+      const actionLabel = { "user.approve": "承認", "user.reject": "却下", "mfa.enabled": "MFA有効化", "mfa.setup_started": "MFA設定開始", "mfa.setup_failed": "MFA設定失敗", "mfa.setup_rate_limited": "MFA設定試行制限", "password.changed": "パスワード変更", "password.change_failed": "パスワード変更失敗", "password.change_rate_limited": "パスワード変更試行制限", "channel.member_added": "チャンネルメンバー追加", "channel.member_removed": "チャンネルメンバー削除", "auth.login_success": "ログイン成功", "auth.login_failed": "ログイン失敗", "auth.login_rate_limited": "ログイン制限", "auth.login_rejected": "ログイン拒否", "auth.logout": "ログアウト" }[event.type] || event.type;
       const contextLabel = event.channelName ? `（${event.channelName}）` : "";
       const actorLabel = event.actor?.displayName || "認証システム";
       const targetLabel = event.target?.displayName || "ログイン要求";
