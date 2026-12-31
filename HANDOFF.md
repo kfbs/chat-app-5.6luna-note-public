@@ -5,9 +5,9 @@
 - 対象リポジトリ: `kfbs/chat-app-5.6luna-note`
 - 要件定義書: `/workspace/attachments/44db0ad2-a053-45b5-aa0f-342dd67c288b/要件定義書.md`
 - ブランチ: `work`
-- 最新の実装コミット: `d90f71e Sync threat model with implementation`
+- 最新の実装コミット: `572c18b Audit successful logins`
 - レビュー提出先: `https://github.com/kfbs/chat-app-5.6luna-note-public`
-- 公開済みレビュータグ: `v0.1.8`（公開リポジトリの`main`と同一コミット）
+- 公開済みレビュータグ: `v0.1.10`（公開リポジトリの`main`と同一コミット）
 - ユーザーの指示により、公開リポジトリの`main`とレビュー用タグをpush済み。以後のレビュー対象更新は、新しいタグを付けて公開リポジトリへ反映する。
 - 旧環境の未push 77コミット（`43cd9ab`を含む）は新環境へ移行できなかったため、`243b6ef`を基点に要件定義書から実装を再構築した。
 - 自動開発タイマー「LUNA NOTE 開発継続」はこのスレッドで継続中。
@@ -35,7 +35,7 @@
 
 ## 検証状況（2026-12-31）
 
-- `npm test`: 41件成功。
+- `npm test`: 42件成功。
 - `npm run verify`: 成功（テスト、Node構文、差分、Docker静的検査、Compose設定を含む）。
 - `npm run verify:docker`: Docker Desktopの名前付きパイプへの権限エラーで実コンテナ検証は未実施。
 - `npm run security:audit`: `registry.npmjs.org`の名前解決エラー（`ENOTFOUND`）で監査結果を取得できていない。
@@ -79,4 +79,4 @@ Dockerが利用可能で空き容量が十分なら、Docker build、コンテ�
 
 ## 再開時の確認
 
-`git status --short --branch`、`df -h /`、`docker info`、`npm test`を確認し、未完了の検証だけを進める。要件定義からの逸脱を伴う回避策は採用しない。pushは利用者の指示があるまで実行しない。
+`git status --short --branch`、`df -h /`、`docker info`、`npm test`を確認し、未完了の検証だけを進める。要件定義からの逸脱を伴う回避策は採用しない。公開リポジトリへ反映する場合は、利用者が指定したレビュー用タグを付ける。
