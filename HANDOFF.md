@@ -4,9 +4,11 @@
 
 - 対象リポジトリ: `kfbs/chat-app-5.6luna-note`
 - 要件定義書: `/workspace/attachments/44db0ad2-a053-45b5-aa0f-342dd67c288b/要件定義書.md`
-- ブランチ: `work`（GitHubの`main`を基点にした再構築作業ブランチ）
-- 最新の実装コミット: `5a38638 Cover admin authorization and rejection flow`
-- 引き継ぎ文書は、以下の検証結果を反映済み。
+- ブランチ: `work`
+- 最新の実装コミット: `d90f71e Sync threat model with implementation`
+- レビュー提出先: `https://github.com/kfbs/chat-app-5.6luna-note-public`
+- 公開済みレビュータグ: `v0.1.8`（公開リポジトリの`main`と同一コミット）
+- ユーザーの指示により、公開リポジトリの`main`とレビュー用タグをpush済み。以後のレビュー対象更新は、新しいタグを付けて公開リポジトリへ反映する。
 - 旧環境の未push 77コミット（`43cd9ab`を含む）は新環境へ移行できなかったため、`243b6ef`を基点に要件定義書から実装を再構築した。
 - 自動開発タイマー「LUNA NOTE 開発継続」はこのスレッドで継続中。
 
@@ -31,16 +33,13 @@
 - 添付ファイルのサイズ上限、チャンネル参加者の認可、ダウンロード時の通常ファイル検証を実装。
 - Docker実行ユーザー、healthcheck、read-only filesystem、capability drop、no-new-privilegesを設定。
 
-## 検証状況（2026-12-28）
+## 検証状況（2026-12-31）
 
-- `npm test`: 10件成功。
-- `node --check`、`git diff --check`、Compose設定検証: 成功。
-- Docker build: 成功（`luna-note:rebuild-1`）。
-- コンテナ起動、`/api/health`、healthcheck: 成功。
-- ブラウザでログイン後の管理者画面表示、チャンネル作成、メッセージ送信を確認済み。
-- 隔離した一時データ領域で、管理者による登録申請の承認と、承認後の一般職員ログインを確認済み。
-- 旧環境ではoverlay filesystemが32GB中100%使用、空き容量0GBだった。
-- 現在の新環境ではDocker `vfs`ストレージが稼働中で、空き容量は十分にある。
+- `npm test`: 41件成功。
+- `npm run verify`: 成功（テスト、Node構文、差分、Docker静的検査、Compose設定を含む）。
+- `npm run verify:docker`: Docker Desktopの名前付きパイプへの権限エラーで実コンテナ検証は未実施。
+- `npm run security:audit`: `registry.npmjs.org`の名前解決エラー（`ENOTFOUND`）で監査結果を取得できていない。
+- ブラウザによる過去の動作確認結果は、実行環境の再現性を別途確認する必要がある。
 - ユーザー承認なしに未使用イメージ、永続ボリューム、Git履歴を削除しない。
 
 ## 新環境
