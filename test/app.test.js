@@ -341,6 +341,9 @@ test("state survives a server restart and logout invalidates the session", async
   let result = await request("/api/auth/login", { method: "POST", body: JSON.stringify({ loginId: "staff01", password: "staff-pass" }) });
   assert.equal(result.response.status, 200);
   const restartedUserCookie = result.response.headers.get("set-cookie").split(";")[0];
+  result = await request("/api/auth/login", { method: "POST", body: JSON.stringify({ loginId: "admin", password: "admin-pass" }) });
+  assert.equal(result.response.status, 200);
+  const restartedAdminCookie = result.response.headers.get("set-cookie").split(";")[0];
   result = await request("/api/channels", { headers: { cookie: restartedUserCookie } });
   assert.equal(result.response.status, 200);
   assert.equal(result.json.channels.some((channel) => channel.id === channelId), true);
@@ -349,6 +352,9 @@ test("state survives a server restart and logout invalidates the session", async
   assert.equal(result.response.status, 200);
   result = await request("/api/channels", { headers: { cookie: restartedUserCookie } });
   assert.equal(result.response.status, 401);
+  result = await request("/api/admin/users", { headers: { cookie: restartedAdminCookie } });
+  assert.equal(result.response.status, 200);
+  assert.equal(result.json.auditEvents.some((event) => event.type === "auth.logout" && event.actor.id === userId && event.target.id === userId), true);
 });
 
 test("concurrent state saves preserve a valid persisted state", async () => {

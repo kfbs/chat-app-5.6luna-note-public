@@ -612,7 +612,12 @@ export async function createApp(options = {}) {
 
     if (method === "POST" && pathname === "/api/auth/logout") {
       const token = parseCookies(request.headers.cookie).session;
+      const user = token ? sessionUser(request, sessions, store) : null;
       if (token) sessions.delete(token);
+      if (user) {
+        recordAuditEvent(store, "auth.logout", user.id, user.id);
+        await store.save();
+      }
       return sendJson(response, 200, { ok: true }, { "set-cookie": sessionCookie("", 0, cookieSecure) });
     }
 
