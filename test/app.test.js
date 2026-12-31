@@ -450,6 +450,8 @@ test("admin must enroll and provide TOTP after MFA setup", async () => {
   assert.match(result.json.qrSvg, /^<svg[\s>]/);
   assert.match(result.json.qrSvg, /viewBox=/);
   let secret = result.json.secret;
+  result = await request("/api/admin/users", { headers: { cookie: adminCookie } });
+  assert.equal(result.json.auditEvents.some((event) => event.type === "mfa.setup_started" && event.actor.id === event.target.id), true);
 
   result = await request("/api/auth/mfa/setup/confirm", {
     method: "POST",

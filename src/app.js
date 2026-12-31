@@ -670,6 +670,8 @@ export async function createApp(options = {}) {
         margin: 2,
         width: 240
       });
+      recordAuditEvent(store, "mfa.setup_started", user.id, user.id);
+      await store.save();
       return sendJson(response, 200, { secret, otpauthUri, qrSvg });
     }
 
